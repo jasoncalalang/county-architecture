@@ -32,7 +32,7 @@ after the payments phase ships.
   its own design where the two differ: REST with an OpenAPI contract, the
   HttpOnly session, server-side permissions, the HTML-first reseller page,
   immutable orders (ADR 0012) and rate limiting at the Cloudflare edge.
-- Decisions D2 to D11 of the roadmap are open. An increment that depends on
+- Decisions PD2 to PD11 of the roadmap are open. An increment that depends on
   one does not start until Jason answers it. Increments that change
   authentication, payments, receipts, live updates or personal-data
   handling (5, 11, 15, 16, 18, 19, 20 as listed in the roadmap) each get
