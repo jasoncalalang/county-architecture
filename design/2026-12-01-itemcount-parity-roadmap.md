@@ -57,7 +57,7 @@ Flyway version, starting at V10. S is days, M about a week, L several.
 | # | Increment | Scope | Size | Needs first |
 |---|---|---|---|---|
 | 1 | Price tier screens | Dashboard for the existing tier API: create, price, assign, retire | S | — |
-| 2 | Minimum order and order windows | ADR 0014 feature 4 | M | PD9 |
+| 2 | Minimum order and order windows | ADR 0014 feature 4 | M | PD9 (decided) |
 | 3 | Phone layout fix | Orders and Production run fit 390 px (playbook UI1) | S | — |
 
 ### Phase 1: foundations
@@ -118,7 +118,7 @@ The ids are `PD` (parity decision) so they do not clash with the playbook's D1 t
 | PD6 | Stock taken at confirm or delivery; oversell; restore on cancel | At confirm, refuse oversell, restore on cancel | 11 |
 | PD7 | Per-branch cut-off, delivery days and stock; reseller in one branch | Yes to all | 15 |
 | PD8 | SMS gateway, who pays, how resellers consent | Philippine gateway, wholesaler pays, consent per reseller | 19 |
-| PD9 | Minimum order per order or per reseller per delivery date | Per delivery date | 2 |
+| PD9 | Minimum order per order or per reseller per delivery date | **Decided 2026-12-02: per reseller per delivery date**; the day's non-cancelled orders count together | — |
 | PD10 | Replace polling with server-sent updates | Yes, refresh signal only | 20 |
 | PD11 | Keep account-free reseller links (ADR 0003) | Keep them | 5 |
 
