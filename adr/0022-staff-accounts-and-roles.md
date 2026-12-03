@@ -331,6 +331,9 @@ token; the set-up and Staff screens.
 | One user in two businesses, or owner and staff at once | Unique `user_id`; join and create refuse under one advisory lock; ownership wins |
 | Two joins, a join racing a cancel, a join racing a new business, two invites at the limit | The locks of Decision 8; concurrency tests on real locks |
 | A staff action is recorded as the owner's | The event stores the caller's user id |
+| A removed staff member still holds reseller links they copied | A link is a bearer credential until it expires or is reissued; the owner reissues links after a removal, and the removal dialog says so. Residual: orders placed or cancelled with a copied link before the reissue |
+| A staff member reissues every reseller link, so no reseller can order until links are resent | Accepted: PD5 gives staff the sharing of links; a reissue grants nothing and the owner can reissue again. Increment 6's audit log names who did it |
+| A staff member reads a tier's prices by drafting a quote | Accepted: staff see prices on orders and quotes by design. Owner only covers the tier price editor, not the prices |
 | An invited address or a staff address leaks through a log, an error, a request address or a reseller's page | No logger in the API; errors never repeat input; the address travels in a body only; a link shows the business's name and no role |
 | An oversized or malformed address, a NUL or a line break | Bounds and form checked at the boundary; 422 on `email` |
 | Thousands of invitations | 50 per business; rate limiting stays at the Cloudflare edge |
