@@ -206,7 +206,88 @@ comparables in the
 [interface reference brief](2026-10-31-ui-reference-brief.md) (Rekki,
 Choco) advertise ordering with no account forms.
 
-## 11. Security
+## 11. Second round: the three points that waited on outsiders
+
+The first round left three points for people outside the project. On
+2026-12-03 Jason asked for them to be researched and decided too.
+
+### 11.1 BIR: one hosted system, many taxpayers (PD2)
+
+Sources: BIR RMO 9-2021 (digest), RMC 5-2021, the BIR citizen's charter
+service for system registration, RMC 98-2026 (digest), a BIR press release
+of September 2026, Grant Thornton's note on RMC 110-2026.
+
+- Each taxpayer that uses a hosted accounting system registers it with its
+  own district office and gets its own Acknowledgement Certificate. For a
+  third-party system the taxpayer and the provider sign a **joint sworn
+  statement** with the system description. The BIR does not pre-evaluate;
+  it may inspect afterwards. Related companies on the same server still
+  register separately. There is no approval a provider can get once for
+  all its customers.
+- Electronic invoicing by 2026-12-31 covers, among others, taxpayers who
+  use a computerized accounting system **or other invoicing software**,
+  and e-commerce sellers. Micro taxpayers are excluded; small ones are
+  not.
+- RMC 110-2026: a third party that offers invoicing software must hold a
+  BIR Electronic Invoicing Solutions Accreditation Certificate **before
+  commercial deployment**, and the certificate is for one version, set of
+  modules and deployment.
+- RMO 9-2021 separates systems that generate invoices from systems that do
+  not; a taxpayer whose system generates none keeps printing invoices
+  under an Authority to Print.
+
+Not found: a ruling on whether an order-management tool that prints no
+invoice is itself a registrable component. The decision keeps county
+clearly on the "generates no invoice" side.
+
+### 11.2 PayMongo and the central bank (PD3)
+
+Sources: PayMongo documentation (accounts as a service: onboarding paths,
+key concepts, capabilities, fully managed accounts; linked accounts; API
+keys), PayMongo's platform page, the WordPress listing of PayMongo's
+hosted checkout plugin, BSP Circular 1049 and its registration FAQ, BSP
+Circular 1198 and its FAQ, BSP M-2025-002.
+
+- PayMongo's platform product lets a parent account create or invite
+  child merchant accounts and transact for them. Each capability is gated:
+  PayMongo reviews eligibility and "regulatory considerations" before
+  enabling it. Child merchants pass identity and business checks.
+- The ordinary alternative is documented by PayMongo's own WooCommerce
+  plugin: the merchant enters its public key, secret key and webhook
+  secret, and the software calls PayMongo with them. No platform agreement
+  is involved.
+- Not found: OAuth or restricted keys at PayMongo. A secret key is
+  full-access as far as the documentation shows.
+- BSP Circular 1049 defines an operator of a payment system by function:
+  maintaining a platform that enables payments or transfers, operating a
+  payment network, or processing payments on behalf of others. Holding
+  money is not the test. The same FAQ separates a **service provider**
+  that supplies technology to an operator from the operator itself.
+  Circular 1198 requires a licence for merchant acquisition: accepting and
+  processing payments for a merchant under an agreement, ending in a
+  transfer to the merchant.
+- No source gives a flat exemption for software. The reading is by role,
+  so the narrower county's role, the stronger its position.
+
+### 11.3 Consent for order texts (PD8)
+
+Sources: the Data Privacy Act and its rules, NPC Circular 2023-04
+(consent), NPC Circular 2023-07 (legitimate interest), NPC Advisory
+Opinion 2020-041, NTC Memorandum Circulars 03-03-2005 and 04-07-2009.
+
+- Consent is one lawful ground among several. Circular 2023-04 says it is
+  unnecessary where another ground of section 12 applies; performing a
+  contract with the person is section 12(b).
+- A text stops being a service message when promotion is added to it.
+- The NTC circulars govern **broadcast** messages that are commercial or
+  promotional: prior opt-in (written, since 2009), an opt-out, sender
+  identification, and none between 21:00 and 07:00. One-to-one service
+  notices are not shown to fall under them.
+- When a wholesaler loads its resellers' numbers into a service, the
+  wholesaler is the personal information controller and the service its
+  processor, and the two need a written data processing agreement.
+
+## 12. Security
 
 This note changes no system. It names facts that the plans for increments
 5, 11, 15, 16, 17, 19 and 20 must turn into threat models. The ones this
@@ -216,6 +297,8 @@ research adds to the roadmap's section 6:
 |---|---|
 | PayMongo signs webhooks with HMAC-SHA256 and a per-endpoint secret | Verify the signature before any write; one secret per tenant, stored as a secret (ADR 0011), never logged (17) |
 | A platform that holds resellers' money is a merchant acquirer under BSP rules | county never receives or holds funds; the test is that no county account appears in the money flow (17) |
+| A wholesaler's PayMongo secret key can act on its whole account | Encrypted at rest with a key held outside the database (ADR 0011), write-only in the API, never logged; a restricted key if PayMongo offers one (17) |
+| A promotional line would turn an order text into marketing | The message builder takes order facts only; no free-text field reaches a text (19) |
 | Telcos block links in SMS | No link, token or shortened URL in any text; a test that the message builder cannot emit one (19) |
 | A per-tenant gateway key is a new secret | Stored as a secret, write-only in the API (never returned), never logged (19) |
 | A long-lived stream sits behind Cloudflare and the ingress | Authenticated like the API, carries no data, bounded number of streams per session (20) |

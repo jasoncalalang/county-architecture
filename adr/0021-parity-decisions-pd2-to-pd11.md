@@ -1,11 +1,16 @@
 # ADR 0021: Parity decisions PD2 to PD8, PD10 and PD11
 
 Date: 2026-12-03
-Status: accepted on merge. These are not Jason's own answers. On
-2026-12-03 Jason was asked for the open decisions and replied "continue,
-use context.dev to help research to decide on your own"; Claude researched
-and decided them. Jason merging this pull request is his acceptance, and
-he can overturn any line before its increment starts.
+Status: accepted. These are not Jason's own answers. On 2026-12-03 Jason
+was asked for the open decisions and replied "continue, use context.dev to
+help research to decide on your own"; Claude researched and decided them.
+Shown the result the same day, Jason replied "merge them, lets not place a
+paywall for now". That reply is his acceptance, and its second half is
+recorded under PD4. Told that three points waited on people outside the
+project, he replied "use context.dev to research and help decide to
+resolve blockers on your own"; a second round of research settled them,
+and PD2, PD3 and PD8 below are the results. He can overturn any line
+before its increment starts.
 
 ## Context
 
@@ -24,20 +29,27 @@ the roadmap proposed (PD3 and PD6); the reasons are given with each.
 
 ### PD2: county does not issue BIR invoices (as the roadmap proposed)
 
-- ADR 0019 stands. Increment 18 stays last in phase 3 and does not start
-  on a decision of Jason's alone: it starts when a named wholesaler asks
-  for it and that wholesaler's accountant or revenue district office has
-  confirmed how a hosted system shared by many taxpayers is registered.
-- Until then, every county document that shows money (an order, a
-  statement of account in increment 8, a payment record in increment 16)
-  is a supplementary document. It is never called an invoice or a receipt
-  and carries the line "THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX".
+- ADR 0019 stands. county is order management, not invoicing software:
+  it generates no invoice and no receipt, and wholesalers keep issuing
+  their own BIR-registered invoices, from a printed booklet or their own
+  registered system.
+- Every county document that shows money (an order, a statement of
+  account in increment 8, a payment record in increment 16) is a
+  supplementary document. It is never called an invoice or a receipt and
+  carries the line "THIS DOCUMENT IS NOT VALID FOR CLAIM OF INPUT TAX".
+- Increment 18 is parked. It is not waiting on an accountant any more: the
+  rule is known. To issue invoices county would have to be accredited by
+  the BIR as an electronic invoicing service provider, for a named version
+  and configuration, before any wholesaler could use it, and each
+  wholesaler would still file its own registration with a sworn statement
+  signed jointly with county. That is a business decision for Jason to
+  open, not a step of this roadmap. No other increment depends on 18.
 
-Why: registering invoicing software with the BIR is each taxpayer's own
-application, so county cannot do it once for its wholesalers; the
-electronic invoicing deadline of 2026-12-31 does not cover micro
-taxpayers, and for those it covers it needs accredited software, which is
-a different product from a printed invoice.
+Why: issuing invoices would make every wholesaler on county a user of
+invoicing software, which the electronic invoicing rules cover from
+2026-12-31 unless the wholesaler is a micro taxpayer, and would make
+county a provider that needs accreditation first. Staying out keeps the
+wholesaler's tax position exactly what it is without county.
 
 ### PD3: PayMongo, each wholesaler's own account, fees on the wholesaler
 
@@ -47,26 +59,45 @@ The roadmap proposed Xendit. This picks PayMongo.
 - Each wholesaler is PayMongo's own merchant and is paid by PayMongo
   directly. county never receives, holds or forwards money.
 - The wholesaler pays the provider's fee. county adds no charge of its own
-  and adds no surcharge to the reseller's amount.
+  and adds no surcharge to the reseller's amount. county itself stays free
+  to use: the same "no paywall" answer covers it.
 - QR Ph is the method offered first: it is the cheapest and a reseller can
   pay it from GCash, Maya or a bank app.
-- Whether county connects wholesalers through PayMongo's linked accounts
-  or through each wholesaler's own keys is for increment 17's plan, after
-  PayMongo confirms terms for a platform. Either way the first point holds.
+- The wholesaler opens an ordinary PayMongo account and enters its own
+  API key and webhook secret in county's settings, the way PayMongo's
+  WooCommerce plugin is set up. county asks PayMongo, with that key, for a
+  payment link for one order, and records what the signed webhook reports.
+  This needs no agreement between county and PayMongo, so nothing waits
+  on PayMongo.
+- county does not use PayMongo's platform product (parent and child
+  accounts) and does not open, verify or manage merchant accounts. That is
+  revisited only with a lawyer's advice, because it is where the central
+  bank's rules for payment operators start to apply.
 
 Why: on the published rates PayMongo is cheaper on every method a reseller
 would use (QR Ph 1.34% against 1.50% with a 15 peso minimum plus 11 pesos
 per transaction; GCash 2.23% against about 3%), it signs webhooks with
 HMAC-SHA256 and a secret per endpoint where Xendit sends a static token,
 and a sole proprietor needs only DTI registration and BIR Form 2303. Both
-support many merchants under one platform. Keeping county out of the money
-flow keeps it from acting as a merchant acquirer under BSP rules; the
-provider must confirm that in writing before increment 17 ships.
+support many merchants under one platform. The central bank defines a
+payment operator by what it does (running a platform that enables
+payments, or processing them for others), not only by holding money, so
+county takes the narrowest role there is: software a merchant points at
+its own payment account. The cost is that county stores a secret that can
+act on the wholesaler's PayMongo account; increment 17's plan must
+encrypt it, never return or log it, and use a restricted key if PayMongo
+offers one by then.
 
-### PD4: a reseller may pay before delivery (as proposed)
+### PD4: a reseller may pay before delivery, and is never made to (as proposed)
 
+- No paywall (Jason, 2026-12-03: "lets not place a paywall for now").
+  Nothing waits on a payment: a reseller places an order, and the owner
+  confirms and delivers it, whether or not anything has been paid. county
+  has no setting that requires payment first, and builds none until Jason
+  asks for one.
 - The payments ledger of increment 16 accepts a payment on an order in any
-  status except cancelled: placed, confirmed or delivered.
+  status except cancelled: placed, confirmed or delivered. Paying early is
+  a choice, recorded when it happens.
 - A payment is a record beside the order (ADR 0012). Cancelling an order
   that has payments does not delete them: the amount stays as a credit on
   that reseller's balance until a refund is recorded.
@@ -139,9 +170,20 @@ a single sum.
 - A text never contains a link, a token or a shortened URL. It says who it
   is from and what changed, for example that an order is confirmed for a
   date. Order links keep going out the way they do now.
-- Texts go only to a reseller whose consent the wholesaler has recorded
-  (who and when), only about that reseller's own orders, never marketing,
-  and only between 07:00 and 21:00 Manila time.
+- Texts are about that reseller's own orders and nothing else: no
+  promotion, ever. That keeps them service messages, which need no consent
+  under the Data Privacy Act because they carry out the order the reseller
+  placed, and keeps them outside the telecom rules for promotional
+  broadcasts.
+- Each reseller has an on/off switch, off until the wholesaler turns it
+  on, and a reseller who asks for texts to stop is switched off. county
+  records who changed it and when. It is a courtesy and a record, not a
+  legal consent form.
+- Texts go out only between 07:00 and 21:00 Manila time.
+- The wholesaler decides why resellers' numbers are used, so the
+  wholesaler is the controller of that data and county its processor.
+  county's terms of use need a data processing clause before the first
+  real wholesaler signs up; that is a document, not code.
 - The SMS part gets its own ADR, as ADR 0020 requires.
 
 Why: Philippine telcos block texts that contain links, so the one thing a
@@ -149,8 +191,9 @@ wholesaler would most want to text, the order link, cannot be sent.
 county has no billing, so it cannot resell credits; the wholesaler's own
 account is the same choice as PD3. Semaphore publishes its price (0.56
 pesos a text), reaches all four networks and registers sender names. The
-research did not settle whether order-status texts need consent, so
-consent is recorded for all of them.
+privacy commission's 2023 guidelines on consent say consent is not needed
+where another lawful ground applies, and carrying out a contract with the
+person is one.
 
 ### PD10: live updates are a refresh signal over server-sent events (as proposed)
 
@@ -183,10 +226,14 @@ reseller in.
 - No increment waits on a decision of Jason's any more. Increments 5, 11,
   15, 16, 18, 19 and 20 still each need their own ADR before their code
   merges (ADR 0020), and those ADRs follow the lines above.
-- Three lines wait on someone outside the project: PayMongo's terms for a
-  platform and its confirmation of the money flow (increment 17), an
-  accountant's or the BIR's answer (increment 18), and a registered sender
-  name on each wholesaler's Semaphore account (SMS in increment 19).
+- Nothing waits on anyone outside the project. What is left is ordinary
+  setup by each wholesaler (a PayMongo account, a Semaphore account with a
+  registered sender name) and one document of county's own, the data
+  processing clause in its terms of use.
+- Increment 18 is parked, so phases 0 to 4 are 19 increments to build.
+- This is research, not legal advice. Before county takes its first
+  paying wholesaler, a Philippine lawyer or accountant should read PD2,
+  PD3 and PD8 once; none of the build order depends on that reading.
 - Fees and prices were read on 2026-12-03 and change. An increment's plan
   re-reads the ones it depends on.
 - The roadmap's section 4 and the county playbook's decision register
