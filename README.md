@@ -16,11 +16,12 @@ This repository holds the *why* and the *shape*. The code lives in the
   - [2026-10-31 v1 features and functionality](design/2026-10-31-v1-functional-spec.md): what each role can do, screen by screen, with acceptance criteria and the demo script. Proposed.
   - [2026-10-31 v1 interface design](design/2026-10-31-v1-ui-design.md): visual rules, components, every dashboard and order-page screen, states, responsive and accessibility rules. Proposed.
   - [2026-11-23 Beyond-v1 build plan](design/2026-11-23-beyond-v1-itemcount-build-plan.md): five deferred features worked through to migrations, endpoints, locks and tests, accepted by ADR 0014. Accepted.
-  - [2026-12-01 Itemcount parity roadmap](design/2026-12-01-itemcount-parity-roadmap.md): the wholesale back office in 20 increments, phases 0 to 4, with the open decisions. Accepted (ADR 0020).
+  - [2026-12-01 Itemcount parity roadmap](design/2026-12-01-itemcount-parity-roadmap.md): the wholesale back office in 20 increments, phases 0 to 4, with its decisions. Accepted (ADR 0020, ADR 0021).
 - [`adr/`](adr/) — architecture decision records, numbered, never edited after
   acceptance; a later ADR supersedes an earlier one.
 - [`research/`](research/) — working notes that feed a design; superseded once the design records the outcome.
   - [2026-10-31 interface reference brief](research/2026-10-31-ui-reference-brief.md): comparables, Mobbin searches per screen, adoption rule, Superdesign order, and the findings of the Mobbin pass.
+  - [2026-12-03 parity decisions research](research/2026-12-03-parity-decisions-research.md): BIR invoicing, payment providers and fees, payment terms, stock states, SMS rules and server-sent events, with sources. Feeds ADR 0021.
   - [0001](adr/0001-quarkus-api-nextjs-web.md) Quarkus API and Next.js web in one repository
   - [0002](adr/0002-google-sign-in-for-wholesalers.md) Google sign-in for wholesaler accounts
   - [0003](adr/0003-resellers-order-from-a-token-link.md) Resellers order from a per-reseller token link, no account
@@ -41,6 +42,7 @@ This repository holds the *why* and the *shape*. The code lives in the
   - [0018](adr/0018-reseller-links-expire-after-90-days.md) Reseller order links expire after 90 days
   - [0019](adr/0019-no-official-receipts-while-payment-is-a-flag.md) No official receipts while payment is a flag
   - [0020](adr/0020-build-toward-itemcount-parity.md) Build toward Itemcount parity, wholesale back office first
+  - [0021](adr/0021-parity-decisions-pd2-to-pd11.md) Parity decisions PD2 to PD8, PD10 and PD11 (decided by Claude on Jason's delegation)
 
 ## Principles
 
@@ -65,4 +67,4 @@ This repository holds the *why* and the *shape*. The code lives in the
 | v1: features and functionality | Spec proposed, awaiting review |
 | v1: interface design | Design proposed, awaiting review |
 | Beyond v1: build plan | Accepted (ADR 0014, ADR 0015); price tiers, quotes and discrepancy reports built |
-| Itemcount parity roadmap | Accepted (ADR 0020); phase 0 next |
+| Itemcount parity roadmap | Accepted (ADR 0020); decisions answered (ADR 0021); phase 0 in progress |
