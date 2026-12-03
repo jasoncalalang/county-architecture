@@ -122,9 +122,12 @@ Alternatives considered:
   above it, each showing the inviting business's name and nothing else of
   that business. They choose to join, or set up their own business.
 - Joining binds the membership to the user behind `(provider, sub)` and
-  deletes the invitation, in one transaction. From then on the email is
-  never read again: a member whose address changes stays a member, and
-  another account that later shows the same address is nobody.
+  deletes the invitation, in one transaction. It records the name and
+  address of the token that joined on the user, as signing in does, so
+  the owner sees who joined even if that person never opens the
+  dashboard. From then on the email is never read again to decide who
+  someone is: a member whose address changes stays a member, and another
+  account that later shows the same address is nobody.
 - Cancelling deletes the invitation. An expired invitation stays listed as
   expired until the owner cancels or renews it. county keeps no record of
   an address that never joined beyond that.
@@ -137,6 +140,11 @@ Alternatives considered:
   of that person is answered as for any signed-in user with no business:
   404 on everything a member may call, `tenant: null` on `GET /me`. A
   request already running when the removal commits finishes.
+- The same transaction deletes the business's open invitations for the
+  address county last saw for that person, so an invitation the owner
+  sent them after they joined cannot bring them back. An invitation to
+  another address of theirs stays open; the removal dialog says to cancel
+  any that are left.
 - The dashboard asks `GET /me` on its 30 second poll, so an open tab
   leaves for the set-up screen within one poll. Nothing about membership
   is kept in the Auth.js session.
@@ -331,6 +339,8 @@ token; the set-up and Staff screens.
 | One user in two businesses, or owner and staff at once | Unique `user_id`; join and create refuse under one advisory lock; ownership wins |
 | Two joins, a join racing a cancel, a join racing a new business, two invites at the limit | The locks of Decision 8; concurrency tests on real locks |
 | A staff action is recorded as the owner's | The event stores the caller's user id |
+| A removed staff member rejoins through an invitation still open for them | Removal deletes the business's open invitations for the address county last saw for that person, in the same transaction; the removal dialog says to cancel any others. Residual: an invitation to a second address of the same person that the owner leaves open |
+| A person joins and the owner cannot tell who | Joining records the token's name and address on the user; the staff list shows them |
 | A removed staff member still holds reseller links they copied | A link is a bearer credential until it expires or is reissued; the owner reissues links after a removal, and the removal dialog says so. Residual: orders placed or cancelled with a copied link before the reissue |
 | A staff member reissues every reseller link, so no reseller can order until links are resent | Accepted: PD5 gives staff the sharing of links; a reissue grants nothing and the owner can reissue again. Increment 6's audit log names who did it |
 | A staff member reads a tier's prices by drafting a quote | Accepted: staff see prices on orders and quotes by design. Owner only covers the tier price editor, not the prices |
