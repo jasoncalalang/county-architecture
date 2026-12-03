@@ -19,7 +19,8 @@ Read the limits before relying on a figure:
   Confirm a rate in writing before an increment depends on it.
 - Nothing here is tax, legal or regulatory advice. Where the answer
   depends on a regulator (BIR, BSP, NPC, NTC), the decision in ADR 0021 is
-  the cautious one and names who must confirm it.
+  the cautious one. Section 11 is a second round on the three points the
+  first round left for outsiders.
 - "Not found" means the search did not establish it, not that it is false.
 
 ## 2. PD2: BIR invoices

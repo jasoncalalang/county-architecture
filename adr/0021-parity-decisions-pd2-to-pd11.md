@@ -224,15 +224,15 @@ reseller in.
 ## Consequences
 
 - No increment waits on a decision of Jason's any more. Increments 5, 11,
-  15, 16, 18, 19 and 20 still each need their own ADR before their code
-  merges (ADR 0020), and those ADRs follow the lines above.
+  15, 16, 19 and 20 still each need their own ADR before their code merges
+  (ADR 0020), and those ADRs follow the lines above.
 - Nothing waits on anyone outside the project. What is left is ordinary
   setup by each wholesaler (a PayMongo account, a Semaphore account with a
   registered sender name) and one document of county's own, the data
   processing clause in its terms of use.
 - Increment 18 is parked, so phases 0 to 4 are 19 increments to build.
 - This is research, not legal advice. Before county takes its first
-  paying wholesaler, a Philippine lawyer or accountant should read PD2,
+  real wholesaler, a Philippine lawyer or accountant should read PD2,
   PD3 and PD8 once; none of the build order depends on that reading.
 - Fees and prices were read on 2026-12-03 and change. An increment's plan
   re-reads the ones it depends on.
@@ -241,4 +241,4 @@ reseller in.
 - Security: nothing here weakens tenant isolation, authentication,
   validation or secrets handling. PD3 and PD8 add one secret per tenant
   each; they follow ADR 0011 and are write-only in the API. The research
-  note's section 11 lists the abuse cases each increment's plan must test.
+  note's section 12 lists the abuse cases each increment's plan must test.
