@@ -114,9 +114,28 @@ inference and are not decisions. "Source code" means the vendor's public reposit
 - At or below, or strictly below? Odoo's own pages say both [O6][O9].
 - When goods leave: at hand-over, at "ready", or at payment? The business must say. The systems differ.
 - An order delivered when on hand is too low: go negative (Shopify), or ask for a recount first? This decides whether `CHECK (on_hand >= 0)` is right.
-- May a reseller see the exact quantity left, or only "not enough stock"? Not researched.
+- May a reseller see the exact quantity left, or only "not enough stock"? See section 9.
 - Whole units or part-kilos? Not researched. No Philippine-specific source was read.
-- Do old unfulfilled orders hold stock for ever? No expiry for confirmed orders was found in the pages read.
+- Do old unfulfilled orders hold stock for ever? No expiry for confirmed orders was found in these pages; see section 9.
+
+## 9. Second reading: the questions the ADR left open
+Read later on 2026-12-24.
+
+### Does a buyer learn how much is left?
+- **WooCommerce** has a "Never show amount" display setting [W1], but the cart's own error still says "we do not have enough ... to fulfill your order (N available)". (source code, trunk) [W2] A shop owner who had hidden stock asked how to remove it, and noted that the quantity box's maximum shows it as well. [W3]
+- **NetSuite** lists the short items at checkout and how many are left; a box decides whether the figure is shown. [N1]
+- **Shopify** adds the most it can to the cart and says "You can't add more", so the buyer reads the figure from the cart. [S13]
+- **Wholesale portals**: Traede shows stock to buyers by default and can hide it. [T1] Cin7 Omni can hide it. [K1] Sana Commerce can show the amount, a text or an indicator, per type of customer. [A1]
+- Inferred: where the figure can be found by trying smaller amounts, hiding it slows a buyer down and does not stop them.
+
+### Do old orders hold stock for ever?
+- **WooCommerce** cancels unpaid checkout orders after the "Hold stock" minutes; an order on hold for a bank transfer keeps its stock. (an extension's manual) [W4]
+- **SKU.io** can release a reserved unpaid order after a set number of days; it is a choice per sales channel. [U1]
+- **Kerridge** releases temporary holds after a set number of days and can email the day before; permanent holds stay. [D1]
+- Inferred: releasing by itself goes with waiting for a payment, or with telling someone first.
+
+### Who may write goods off?
+- Guidance for small teams accepts that duties cannot be fully split, and asks for compensating controls: a second look by management, periodic counts and logs that are watched. [L1]
 
 ## Sources
 Shopify help = https://help.shopify.com/en/manual ; Odoo 19 = https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/inventory/warehouses_storage ; PG = https://www.postgresql.org/docs/current
@@ -131,3 +150,6 @@ Shopify help = https://help.shopify.com/en/manual ; Odoo 19 = https://www.odoo.c
 - Q1 https://squareup.com/help/us/en/article/8495-beta-item-availability ; Q2 https://developer.squareup.com/docs/inventory-api/how-it-works ; Q3 same folder /adjustment-reasons ; Q4 https://squareup.com/help/us/en/article/8333-create-inventory-alerts ; Q5 and Q6 https://squareup.com/help/us/en/article/8330-use-inventory-tracking-for-square-invoices (Q5's sold-out remark: search excerpt of article 7746)
 - P1 PG /transaction-iso.html ; P2 PG /sql-update.html ; P3 PG /explicit-locking.html ; P4 PG /mvcc-serialization-failure-handling.html ; P5 PG /sql-select.html ; P6 PG /ddl-constraints.html
 - C1 https://www.cybertec-postgresql.com/en/transaction-anomalies-with-select-for-update/ ; C2 https://www.cybertec-postgresql.com/en/select-for-update-considered-harmful-postgresql/
+- W1 https://woocommerce.com/document/configuring-woocommerce-settings/products/ ; W2 https://raw.githubusercontent.com/woocommerce/woocommerce/trunk/plugins/woocommerce/includes/class-wc-cart.php ; W3 https://stackoverflow.com/questions/45302593/remove-the-stock-quantity-from-woocommerce-cart-error-messages ; W4 (search excerpt only) https://woocommerce.com/document/elite-balance/checkout-and-wallet-payments/
+- N1 https://docs.oracle.com/en/cloud/saas/netsuite/ns-online-help/article_0304044915.html ; S13 https://shopify.dev/docs/api/ajax/reference/cart ; T1 https://help.traede.com/hc/en-us/articles/14608849412625-Show-hide-available-quantities-in-B2B-webshop ; K1 https://help.omni.cin7.com/hc/en-us/articles/9052674306319-Stock-settings ; A1 https://support.sana-commerce.com/Content/Sana-User-Guide/Inventory/Stock-Presentation.htm
+- U1 https://www.sku.io/docs/release-notes/2026/07/18/unpaid-orders/ ; D1 https://cary.kerridgecsna.com/ca/secdoc/dis_mapcap/content/Concepts_and_Situations/Holds%20(Unconfirmed%20Orders).htm ; L1 https://preventloss.org/articles/segregation-of-duties-inventory-purchasing-examples.html

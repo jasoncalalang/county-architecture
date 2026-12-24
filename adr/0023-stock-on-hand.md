@@ -5,7 +5,10 @@ Status: proposed. Decided by Claude under Jason's delegation of 2026-12-03
 ("use context.dev to research and help decide to resolve blockers on your
 own"). It is not Jason's own decision. It becomes accepted when it is
 merged, which Jason approved for this batch of work on 2026-12-24, and he
-can overturn any line before or after.
+can overturn any line before or after. Asked on 2026-12-24 to read the
+stock rules, and told that a refusal shows a reseller what is left, he
+answered "use context.dev to research and decide on my behalf"; Decision
+10 is what Claude then decided.
 
 ## Context
 
@@ -276,6 +279,36 @@ takes another lock while holding one.
   foreign key does not wait on them.
 - `stock_movement` is not a lock target: rows are inserted and never
   locked.
+
+### 10. The questions this left open
+
+Decided by Claude on Jason's behalf on 2026-12-24, after the research in
+section 9 of the note. None changes the decisions above; each can be
+reopened when a wholesaler asks.
+
+- **A refusal keeps saying how much is left.** Hiding it would not keep it
+  from a reseller, who can find it with a few orders and cancels; it would
+  only make an honest one guess, or message the wholesaler, on a page that
+  works without JavaScript. WooCommerce puts the figure in this same
+  message, and NetSuite's shows it when the merchant ticks a box. What is
+  worth hiding, the stock of goods the reseller did not ask for, stays
+  hidden (Decision 6). A setting to leave the figure out is not built
+  until a wholesaler asks for one.
+- **A placed order holds its goods until it is delivered or cancelled.**
+  Nothing expires. The systems that release stock by themselves do it for
+  orders waiting on an online payment, or tell someone the day before;
+  county waits on no payment and sends no notices yet, so a reseller would
+  lose goods without being told. The owner sees which orders hold a
+  variant, by delivery date, and cancels one that is dead. Look again with
+  notifications (increment 19).
+- **Staff may write goods off, as `lost` or `own_use` too.** Splitting the
+  duty between people is the textbook control and needs more people than a
+  small wholesaler has; the usual stand-in is a record that cannot be
+  edited and an owner who reads it. The ledger is that record.
+- **Approving a short-delivery report does not offer to put goods back.**
+  It stays as Decision 7 says; the `returned` reason is there for it.
+- **Low is at or below the reorder point.** The point then reads as "order
+  again when you are down to this many". Vendors use both readings.
 
 ## Consequences
 
