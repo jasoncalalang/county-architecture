@@ -44,6 +44,7 @@ This repository holds the *why* and the *shape*. The code lives in the
   - [0020](adr/0020-build-toward-itemcount-parity.md) Build toward Itemcount parity, wholesale back office first
   - [0021](adr/0021-parity-decisions-pd2-to-pd11.md) Parity decisions PD2 to PD8, PD10 and PD11 (decided by Claude on Jason's delegation)
   - [0022](adr/0022-staff-accounts-and-roles.md) Staff accounts and roles: owner and staff, invited by Google address (proposed; decided by Claude on Jason's delegation)
+  - [0023](adr/0023-stock-on-hand.md) Stock on hand: counted per variant, committed at placement (proposed; decided by Claude on Jason's delegation)
 
 ## Principles
 
