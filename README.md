@@ -45,6 +45,7 @@ This repository holds the *why* and the *shape*. The code lives in the
   - [0021](adr/0021-parity-decisions-pd2-to-pd11.md) Parity decisions PD2 to PD8, PD10 and PD11 (decided by Claude on Jason's delegation)
   - [0022](adr/0022-staff-accounts-and-roles.md) Staff accounts and roles: owner and staff, invited by Google address (proposed; decided by Claude on Jason's delegation)
   - [0023](adr/0023-stock-on-hand.md) Stock on hand: counted per variant, committed at placement (proposed; decided by Claude on Jason's delegation)
+  - [0025](adr/0025-lots-and-expiry.md) Lots and expiry: a lot is a code, a date or both; first expiry first out; expired goods are not available (proposed; decided by Claude on Jason's delegation)
 
 ## Principles
 
