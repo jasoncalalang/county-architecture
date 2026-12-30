@@ -22,6 +22,8 @@ This repository holds the *why* and the *shape*. The code lives in the
 - [`research/`](research/) — working notes that feed a design; superseded once the design records the outcome.
   - [2026-10-31 interface reference brief](research/2026-10-31-ui-reference-brief.md): comparables, Mobbin searches per screen, adoption rule, Superdesign order, and the findings of the Mobbin pass.
   - [2026-12-03 parity decisions research](research/2026-12-03-parity-decisions-research.md): BIR invoicing, payment providers and fees, payment terms, stock states, SMS rules and server-sent events, with sources. Feeds ADR 0021.
+  - [2026-12-24 stock on hand research](research/2026-12-24-stock-on-hand-research.md): how stock tools count, hold and correct goods, with a local locking test. Feeds ADR 0023.
+  - [2026-12-30 lots and expiry research](research/2026-12-30-lots-and-expiry-research.md): lots, picking by expiry, expired goods and Philippine food rules, with a local PostgreSQL test. Feeds ADR 0025.
   - [0001](adr/0001-quarkus-api-nextjs-web.md) Quarkus API and Next.js web in one repository
   - [0002](adr/0002-google-sign-in-for-wholesalers.md) Google sign-in for wholesaler accounts
   - [0003](adr/0003-resellers-order-from-a-token-link.md) Resellers order from a per-reseller token link, no account
