@@ -25,6 +25,7 @@ This repository holds the *why* and the *shape*. The code lives in the
   - [2026-12-24 stock on hand research](research/2026-12-24-stock-on-hand-research.md): how stock tools count, hold and correct goods, with a local locking test. Feeds ADR 0023.
   - [2026-12-30 lots and expiry research](research/2026-12-30-lots-and-expiry-research.md): lots, picking by expiry, expired goods and Philippine food rules, with a local PostgreSQL test. Feeds ADR 0025.
   - [2026-12-30 branches research](research/2026-12-30-branches-research.md): how five systems add a second location, transfer goods and close a location, with a local PostgreSQL test. Feeds ADR 0024.
+  - [2026-12-31 payments research](research/2026-12-31-payments-research.md): how four accounting products record, split, void and credit customer payments, Philippine supplementary documents, and the methods wholesalers are paid by. Feeds ADR 0026.
   - [0001](adr/0001-quarkus-api-nextjs-web.md) Quarkus API and Next.js web in one repository
   - [0002](adr/0002-google-sign-in-for-wholesalers.md) Google sign-in for wholesaler accounts
   - [0003](adr/0003-resellers-order-from-a-token-link.md) Resellers order from a per-reseller token link, no account
@@ -50,6 +51,7 @@ This repository holds the *why* and the *shape*. The code lives in the
   - [0023](adr/0023-stock-on-hand.md) Stock on hand: counted per variant, committed at placement (proposed; decided by Claude on Jason's delegation)
   - [0024](adr/0024-branches.md) Branches: stock, cut-off and delivery days per branch; one-step transfers; over two releases (proposed; decided by Claude on Jason's delegation)
   - [0025](adr/0025-lots-and-expiry.md) Lots and expiry: a lot is a code, a date or both; first expiry first out; expired goods are not available (proposed; decided by Claude on Jason's delegation)
+  - [0026](adr/0026-payments-ledger-and-receivables.md) Payments ledger and receivables: a payment is written once and split over orders; what is owed and credit are worked out; the `paid` mark stays (proposed; decided by Claude on Jason's delegation)
 
 ## Principles
 
