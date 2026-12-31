@@ -80,7 +80,7 @@ Alternatives considered:
 ### 1. What a payment is
 
 - A payment is money a reseller gave the business: an amount above zero
-  with at most two decimals and under the money ceiling, a method, a
+  with at most two decimals and at most the money ceiling, a method, a
   reference, the day it was paid, a note, who recorded it and when.
 - It is written once. No field of it is edited, and it is never deleted.
   A wrong payment is voided (Decision 6) and recorded again.
@@ -109,7 +109,8 @@ Alternatives considered:
 ### 3. What is owed, and credit
 
 - An order is unpaid, part paid or paid: its total, less the lines on it
-  whose payment is not voided. A cancelled order owes nothing.
+  whose payment is not voided. A cancelled order owes nothing and reads
+  as unpaid.
 - A reseller **owes** what their delivered orders still owe. An order
   that is placed or confirmed can be paid early and is not yet a debt.
 - A reseller's **credit** is what they paid, in payments that are not
@@ -120,7 +121,9 @@ Alternatives considered:
 - The balance shown is what is owed less the credit.
 - All of these are worked out from the payments, their lines, their voids
   and the orders when they are read. No balance and no paid amount is
-  stored.
+  stored. What a reseller owes and their credit are read in one
+  statement: read apart, a payment that commits between them could make
+  credit read below zero.
 - Nothing waits on a payment (PD4): placing, confirming, delivering and
   cancelling an order read none of this.
 - An approved short-delivery report does not lower what an order owes
@@ -181,14 +184,15 @@ Alternatives considered:
 
 ### 9. The `paid` flag and the release before
 
-- The migration only adds tables. It writes no payment: an order marked
-  paid stays marked, and county does not make up how, when or how much.
+- The migration only adds: three tables, and a unique key on the orders
+  that the lines point to. It writes no payment: an order marked paid
+  stays marked, and county does not make up how, when or how much.
 - A marked order reads as paid in full and owes nothing. It takes no
   payment. If it has payments from before it was marked, the mark wins
   and they stay applied; they are not credit.
 - Everything that read the flag reads what is owed instead: the order
   list, the opened order, the statement and the sales files. `paid` stays
-  on the wire and means "owes nothing".
+  on the wire and means "owes nothing"; on a cancelled order it is false.
 - The screens stop setting the flag: "Mark paid" becomes "Record
   payment", and delivering asks nothing about money.
 - The two operations that set the flag stay in the API until a later
@@ -204,7 +208,7 @@ Alternatives considered:
 - Nothing new. A reseller's link gains no operation and no field: no
   amount paid or owed, no balance, no payment, no reference, no name of
   who recorded one. `paid` on their order stays and is true when the
-  order owes nothing.
+  order owes nothing and is not cancelled.
 
 ### 11. Sending a request again
 
@@ -212,14 +216,20 @@ Alternatives considered:
   read under the reseller's lock before anything is refused. The same
   key with the same content answers what was written; with other
   content, or for another reseller or order, it is refused and nothing
-  is written.
+  is written. The note is not part of the content compared; the first
+  note stands.
+- One key sent for two resellers at the same moment passes both locks.
+  The unique key of the business's payments then refuses the second.
 - A void takes no key: it answers the same the second time.
 
 ### 12. Locks
 
 No new lock target. Payments, their lines and their voids are rows a
 workflow inserts; they are written only under their reseller's lock and
-are never locked themselves (ADR 0015).
+are never locked themselves (ADR 0015). A payment has no foreign key to
+the business of its own: such a key made the migration deadlock with a
+first sign-in, and the composite key to the reseller already ties the
+tenant.
 
 | Workflow | Locks, in order |
 |---|---|
@@ -258,7 +268,8 @@ are never locked themselves (ADR 0015).
   the three tables refuse to be changed or emptied, as stock movements
   do.
 - The order's status history gains no event. The opened order lists the
-  payments on it, voided ones too.
+  payments on it, voided ones too: the newest 50, and whether there are
+  more.
 
 ### 15. Increment 17
 
@@ -325,7 +336,7 @@ and the sales files. The two operations that set the flag stay open.
 | An unbounded or malformed amount, method, reference, note, reason, day, key or line | Typed inputs with bounds; 422 with the errors map; no answer repeats the input |
 | A reference, a note, a reason or a mobile number reaches a log or an address | Nothing is logged; payments are addressed by id |
 | Markup or a formula in a reference, note or reason | Shown as text only; in no file |
-| A list without bounds | Pages, and caps on a receivable's orders and a statement's payments |
+| A list without bounds | Pages, and caps on a receivable's orders, an opened order's payments and a statement's payments |
 | The migration invents payments, or the release before marks an order that has payments | It only adds; a mark wins and is defined (Decision 9) |
 | A payment record is passed off as a BIR receipt | No number, no slip, no such word (Decision 13) |
 
