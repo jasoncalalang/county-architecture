@@ -106,6 +106,18 @@ Alternatives considered:
   and makes a new one only when PayMongo confirms, or reads the old
   one as expired already. If PayMongo refuses because a payment is
   going on, no second session is made.
+- A session is released only on positive evidence: PayMongo confirmed
+  the expiry, or a read says in so many words that it is expired and
+  holds no payment. Any other status, a paid payment whose amount or
+  currency cannot be used, and an answer that PayMongo does not know
+  the session or refuses the read, are "not understood": in Pay and in
+  both checks nothing is changed, no second session is made, the answer
+  is an error, and one line in the log names county's session. A payer
+  charged twice is worse than a button that waits for a person. The one
+  exception is in Decision 5.
+- An expiry that left its session open is not tried again for 30
+  seconds, so a press cannot hold a worker each time. The wait is
+  started only by that, never by a check.
 - Nothing in an order's life calls PayMongo. A cancel, a recorded
   payment and a use of credit go through whatever PayMongo does. The
   next check (Decision 9) expires an open session whose order can no
@@ -121,7 +133,10 @@ Alternatives considered:
   its address.
 - While a session is being made, and after PayMongo refused to make
   one, Pay calls PayMongo at most once in 30 seconds for the order and
-  adds no row.
+  adds no row. After a refusal no session exists, so the next attempt
+  carries a new key of county's: a refusal PayMongo stored is not
+  answered again once the account is mended. Only a lost answer keeps
+  its key.
 
 ### 4. What a reseller sees, and where the payer returns
 
@@ -158,8 +173,18 @@ Alternatives considered:
 - A session of an ended connection is still read by the checks, and
   read or expired by Pay before another is made, with the current key
   when the mode is the same: a regenerated key is the same account.
-  Only a session PayMongo then does not know, that of another account,
-  is given up unread.
+  Only such a session, of an ended connection, that PayMongo then does
+  not know, that of another account, is given up unread; for a session
+  of the current connection the same answer is not understood (Decision
+  3). A test session is given up when the key is now a live one; a live
+  session is never given up for a test key.
+- county deletes no endpoint at PayMongo. A lost answer while
+  connecting, and every replaced key, leaves one there that county does
+  not use; PayMongo switches it off after 3 events and mails the owner.
+  The one in use is the one registered last. The settings and the
+  deploy note say that an older one can be deleted there, and that an
+  owner who deleted the one in use disconnects and connects again; the
+  checks then read what was missed with the current key.
 - Sending the same key again changes and registers nothing.
 - Only the owner connects, replaces, disconnects and reads the
   connection ([ADR 0022](0022-staff-accounts-and-roles.md)). It is the
@@ -239,8 +264,13 @@ Alternatives considered:
   opens the order again and when a member of the business presses "Check
   now", at most once a minute for each session. What the read says is
   recorded as an event would be.
-- A member is told when PayMongo could not be read or refused the key.
-  A link's check says nothing.
+- A member's "Check now" succeeds only when PayMongo was asked and its
+  answer was read. Otherwise it says why: asked less than a minute ago,
+  not connected in the session's mode, not known to PayMongo under the
+  stored key, no answer, a refused key, or an answer not understood. A
+  link's check says nothing.
+- When the order page's check recorded the payment, the page reads the
+  order again and says "Paid" at once.
 - An endpoint PayMongo switched off is switched on at PayMongo, and the
   check then records what was missed. Connecting again does not mend
   it.
@@ -302,8 +332,12 @@ Alternatives considered:
   secret in the database is new, and Decision 6 is its rule.
 - The API has its first public endpoint outside a link and its first
   calls to a service of a tenant.
-- An old endpoint stays at PayMongo after a key is replaced, until the
-  wholesaler removes it there.
+- An old endpoint stays at PayMongo after a key is replaced or an
+  answer was lost while connecting, until the wholesaler removes it
+  there.
+- If PayMongo's read does not know a session made by `/v2`, or names
+  its states in other words, paying a changed amount and both checks
+  answer an error until county is mended. Nothing is charged twice.
 - Until a check has expired it, a payer can pay into a session whose
   order no longer owes; it ends as credit, which a person then uses or
   hands back.
@@ -343,9 +377,11 @@ endpoint; county's calls to PayMongo; the deployment's key.
 | No sealing key, or a malformed one | Off for everyone, and said so; no start, checked at start even with nothing stored |
 | county made to call another host, or sending a payer to one | A fixed host, no redirects, the checkout host checked |
 | PayMongo slow or down, or stalling after its headers | A limit on the whole exchange and on the answer's size; no lock or transaction during a call; only paying online is affected |
-| Pay or reload without end, also while PayMongo refuses | One session for an order; an open one handed back without a call; one read a minute; one attempt in 30 seconds and no new row |
-| A lost answer, or Pay pressed twice | The same key and amount again; one session; an answer is written only to a session still being made |
-| A key replaced or regenerated, or the endpoint off, with an event missed: the payer is sent to pay again | An old session of the same mode is read, or expired, with the current key before another is made |
+| Pay or reload without end, also while PayMongo refuses | One session for an order; an open one handed back without a call; one read a minute; one attempt to make a session in 30 seconds and no new row; one attempt in 30 seconds to expire a session that stayed open |
+| A session given up on weak evidence, and a second one paid too | Released only on a confirmed expiry or a read that says expired with no payment; anything else is an error, nothing changed, and a line in the log |
+| A lost answer, or Pay pressed twice | The same key and amount again; one session; an answer is written only to a session still being made, so no unique key has to refuse |
+| A key replaced or regenerated, or the endpoint off, with an event missed: the payer is sent to pay again | An old session of the same mode is read, or expired, with the current key before another is made. Left open: if PayMongo did not know a session of the same account, it would be given up while payable |
+| "Check now" does nothing and looks done | It succeeds only when PayMongo was asked and read; otherwise it says why |
 | Money for an order that no longer owes it | A line for what is owed, the rest credit; nothing refused, nothing lost |
 | A reseller reads a balance, a payment, a reference or a name | The link gains the amount to pay online and nothing else |
 | The payer's name, email or phone kept or logged | Only what Decision 11 names is read, and the body is dropped |

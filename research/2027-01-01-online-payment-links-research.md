@@ -99,6 +99,10 @@ Source: [Payment acceptance key concepts](https://docs.paymongo.com/docs/payment
 - Whether `/v2` honours `Idempotency-Key`; the page speaks of all creations.
 - Which of the two event shapes is sent today.
 - How long after a payment a session's status shows it.
+- Whether `/v1` reads and expires a session made by `/v2`, and the status
+  words of a read beyond `active`.
+- Whether a refusal other than a failed validation is stored under an
+  `Idempotency-Key`.
 - Any limit on the number of endpoints or sessions of an account.
 - Today's fees in full. The pages seen name 1.5% for QR Ph and 2.5% for
   e-wallets, before VAT on the fee, where ADR 0021 had 1.34% and 2.23%. The
