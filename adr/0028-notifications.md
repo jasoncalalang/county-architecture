@@ -92,7 +92,8 @@ Alternatives considered:
    transaction commits, so a row with a lower id can appear just after a
    member marked a higher one. It is then in the list as read without
    having been seen, and its email still goes. This is accepted; no lock
-   is added for it.
+   is added for it. A mark never goes back and goes no further than the
+   newest notification of the business.
 5. **No new way in for a link.** A reseller gets no operation; they cause
    notifications only by what they could already do.
 
