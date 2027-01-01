@@ -83,10 +83,16 @@ Alternatives considered:
    is shown. A replay writes none. The row is also the outbox of Part B.
 3. **Every member of the business sees every event.** Staff are not bound
    to a branch ([ADR 0024](0024-branches.md), Decision 8); the row names
-   the branch of its order, and a screen shows it when there are two.
+   the branch of its order or, for a declined quote, which has none, the
+   branch its reseller ordered from at that moment. A screen shows it when
+   there are two.
 4. **Read is one mark for each member**: everything up to an id. The list
    shows 30 days, newest first, by the cursors of increment 4. Rows are
-   not deleted: they hold nothing personal.
+   not deleted: they hold nothing personal. An id is given before its
+   transaction commits, so a row with a lower id can appear just after a
+   member marked a higher one. It is then in the list as read without
+   having been seen, and its email still goes. This is accepted; no lock
+   is added for it.
 5. **No new way in for a link.** A reseller gets no operation; they cause
    notifications only by what they could already do.
 
@@ -117,7 +123,8 @@ Alternatives considered:
     removed staff member gets nothing more, and one who joins again has to
     turn it on again.
 11. **The first 10 events of one reseller in a Manila day make email.**
-    The rest are in the dashboard only.
+    The rest are in the dashboard only. They are counted among the rows
+    committed when the timer looks, so one more can go out.
 12. **An email may arrive twice and is never lost on purpose.** It is
     tried again, further apart each time, for 24 hours; one whose sending
     was begun and never recorded is begun again after 10 minutes.
@@ -140,7 +147,8 @@ Alternatives considered:
     no longer in the state it tells of, whose reseller was switched off or
     blocked since, or whose account was disconnected.
 16. **At most 6 texts for one reseller in a Manila day**: the first 6 by
-    the order of their events, so no count can be raced.
+    the order of their events, counted among the rows committed when the
+    timer looks, so one more can go out.
 17. **The words.** They begin with "Order", never with the business's
     name, so never with "TEST". The business's name is cut to letters,
     digits, spaces and `& ' -`, and to 30 characters: nothing in it can
@@ -220,7 +228,7 @@ county's calls to SMTP and to Semaphore; the deployment's settings.
 
 | Abuse case | Control |
 |---|---|
-| Another tenant reads, marks or causes notifications, or reads texts | The tenant is the credential's; no operation takes a tenant; 404 |
+| Another tenant reads, marks or causes notifications, or reads texts | The tenant is the credential's and no operation takes one; a caller of no business gets 404; an id of another business in a mark or a cursor is only a number and shows or marks nothing of that business |
 | A reseller makes email without end by placing and cancelling | The first 10 events of a reseller in a day make email; the edge limits requests |
 | A reseller makes the wholesaler pay for texts | No act of a link makes a text; 6 a day for a reseller |
 | A typed name or note in a header, as markup, or as a link in a text | No typed text in an email; a text holds only the business's name, cut down, and is refused when it is shaped like an address |
