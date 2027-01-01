@@ -188,11 +188,17 @@ Alternatives considered:
 - county deletes no endpoint at PayMongo. A lost answer while
   connecting, and every replaced key, leaves one there that county does
   not use; PayMongo switches it off after 3 events and mails the owner.
-  The one in use is the one registered last. The settings and the
-  deploy note say that an older one can be deleted there, and that an
-  owner who deleted the one in use disconnects and connects again; the
-  checks then read what was missed with the current key.
-- Sending the same key again changes and registers nothing.
+  The one in use is the one registered by the last connecting that
+  succeeded. After a connecting that failed, the one registered last
+  may be one that is not in use. So the settings and the deploy note
+  say to connect again with the new key before an older one is deleted
+  there, and that an owner who deleted the one in use disconnects and
+  connects again; the checks then read what was missed with the current
+  key.
+- Sending the key already in use again changes and registers nothing,
+  unless a stored value no longer opens (Decision 6). Then it connects
+  anew and registers a new endpoint, because an owner told to connect
+  again may have that key only.
 - Only the owner connects, replaces, disconnects and reads the
   connection ([ADR 0022](0022-staff-accounts-and-roles.md)). It is the
   business's, not a branch's ([ADR 0024](0024-branches.md)). Each change
@@ -327,7 +333,10 @@ Alternatives considered:
   sessions. The ledger's tables do not change. The release before works
   on them, and after a rollback reads an online payment as any other.
 - Released in the order: this ADR, connecting, paying, the screens. The
-  screens never go out before the API that pays.
+  screens never go out before the API that pays. A deployment is given
+  its sealing key only with the release that pays: connecting registers
+  an endpoint that the release before that one does not answer, and
+  PayMongo would switch it off.
 
 ## Consequences
 
