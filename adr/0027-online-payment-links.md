@@ -108,7 +108,9 @@ Alternatives considered:
   going on, no second session is made.
 - A session is released only on positive evidence: PayMongo confirmed
   the expiry, or a read says in so many words that it is expired and
-  holds no payment. Any other status, a paid payment whose amount or
+  holds no payment. The expiry is confirmed when PayMongo's answer to it
+  reads expired; an answer without that is no confirmation. Any other
+  status, a paid payment whose amount or
   currency cannot be used, and an answer that PayMongo does not know
   the session or refuses the read, are "not understood": nothing is
   changed, no second session is made, and one line in the log names
@@ -124,7 +126,9 @@ Alternatives considered:
 - Nothing in an order's life calls PayMongo. A cancel, a recorded
   payment and a use of credit go through whatever PayMongo does. The
   next check (Decision 9) expires an open session whose order can no
-  longer be paid online, so a member can close one.
+  longer be paid online, so a member can close one. When PayMongo
+  refuses that expiry, the session stays open, the member is shown the
+  order as it is, and the next check asks again.
 - Until then money can still come for an order that was cancelled,
   marked, paid another way or part paid. It is never lost (ADR 0026,
   Decision 15): it is a payment with a line for what the order still
@@ -145,8 +149,10 @@ Alternatives considered:
 
 - **ADR 0026, Decision 10, is changed this far:** a link shows, for one
   order, the amount an online payment would pay, which is what the order
-  still owes, and whether a payment is awaited. It shows this only while
-  the order can be paid online. It still shows no amount paid, no
+  still owes, and whether a payment is awaited. The amount is shown only
+  while the order can be paid online. Whether a payment is awaited is
+  shown for as long as a session is open, so that the page goes on
+  asking for the check that closes it. It still shows no amount paid, no
   balance, no payment, no reference and no name. `paid` on the order
   stays as it was, and the page now says so.
 - The payer returns to a page of county's that holds no link and no
@@ -230,7 +236,9 @@ Alternatives considered:
   and a kind from a fixed list: no text, no secret, no body, no
   exception. No other source names a logger.
 - A backup holds sealed values only. Losing the deployment's key means
-  that each wholesaler connects again.
+  that each wholesaler connects again. Events of sessions started before
+  that can no longer be verified; only a check records what was paid
+  into them.
 
 ### 7. The endpoint PayMongo calls
 
@@ -239,7 +247,10 @@ Alternatives considered:
 - The signature is checked over the raw bytes, with that connection's
   secret, in constant time, against the live value for a live
   connection and the test value for a test one. Nothing is written,
-  locked or logged before it holds.
+  locked or logged before it holds, with one exception: when the
+  connection's own signing secret no longer opens, nobody can check the
+  signature. The answer is then 503, with one log line that holds the
+  connection's id, and nothing is written.
 - An unknown address and a signature that does not hold answer the same
   404.
 - A timestamp more than 5 minutes ahead is refused. An old one is
@@ -396,7 +407,7 @@ endpoint; county's calls to PayMongo; the deployment's key.
 | A forged event, a changed body, the wrong mode, a timestamp ahead | The signature, checked before anything else; the same 404 as an unknown address |
 | One tenant, with a true secret of its own, sends an event for another | The other's address fails its signature; its own address finds only its own sessions |
 | An event delivered twice, at once, or replayed later | The reseller's lock; a session has one payment; unique keys behind it |
-| An event too large, not JSON, of another type, or in either shape | Refused by size; otherwise 2xx and nothing written |
+| An event too large, not JSON, of another type, or in either shape | Refused by size; otherwise 2xx and nothing written to the database. A signed body that is no JSON leaves one log line with the connection's id, as one that names no type does (Decision 7) |
 | A signed event that cannot be understood | 503 and a line in the log without its content |
 | A secret in an answer, an error, a log, an audit entry or a printed form | It has no readable form and is in no view; sealed before it is stored; the one class that logs takes numbers and a kind, never text |
 | A sealed value moved to another row, or altered | Authenticated with the business, the connection and the purpose |
@@ -414,7 +425,7 @@ endpoint; county's calls to PayMongo; the deployment's key.
 | The payer's name, email or phone kept or logged | Only what Decision 11 names is read, and the body is dropped; the one class that logs can be given no text |
 | A test key writes money | A test payment writes no payment |
 | An owner signs events for their own orders | Accepted: an owner can record a payment anyway (ADR 0026, Decision 7) |
-| A flood on the endpoint | The edge; before a signature holds the API reads one row and computes one hash |
+| A flood on the endpoint | The edge; before a signature holds the API reads one row and computes one hash, or writes one log line when the signing secret no longer opens |
 | The endpoint is switched off after failures | 2xx for what is ignored; the check reads what no event told; the settings say to switch it on at PayMongo and then check |
 | A key that works after Disconnect | Erased in the transaction that ends the connection |
 | The link, a name or a mobile number reaches PayMongo | A session holds the order's number, the amount and a return address without a link |
