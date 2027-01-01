@@ -103,18 +103,25 @@ Alternatives considered:
   hands back the open one while it is for what the order owes now:
   PayMongo says that is safe.
 - When the order owes another amount, Pay first expires the old session
-  and makes a new one only when PayMongo confirms. If PayMongo refuses
-  because a payment is going on, no second session is made.
+  and makes a new one only when PayMongo confirms, or reads the old
+  one as expired already. If PayMongo refuses because a payment is
+  going on, no second session is made.
 - Nothing in an order's life calls PayMongo. A cancel, a recorded
-  payment and a use of credit go through whatever PayMongo does, and an
-  open session is left as it is.
-- So money can still come for an order that was cancelled, marked, paid
-  another way or part paid. It is never lost (ADR 0026, Decision 15): it
-  is a payment with a line for what the order still owes, and the rest,
-  or all of it, is the reseller's credit.
-- A lost answer is repeated with the same key of county's, so PayMongo
-  makes one session. A session whose making was never answered is given
-  up after 23 hours; nobody holds its address.
+  payment and a use of credit go through whatever PayMongo does. The
+  next check (Decision 9) expires an open session whose order can no
+  longer be paid online, so a member can close one.
+- Until then money can still come for an order that was cancelled,
+  marked, paid another way or part paid. It is never lost (ADR 0026,
+  Decision 15): it is a payment with a line for what the order still
+  owes, and the rest, or all of it, is the reseller's credit.
+- A lost answer is repeated with the same key of county's and the same
+  amount, so PayMongo makes one session; if the order owes another
+  amount by then, that session is expired as any other. A session whose
+  making was never answered is given up after 23 hours; nobody holds
+  its address.
+- While a session is being made, and after PayMongo refused to make
+  one, Pay calls PayMongo at most once in 30 seconds for the order and
+  adds no row.
 
 ### 4. What a reseller sees, and where the payer returns
 
@@ -146,8 +153,14 @@ Alternatives considered:
 - Replacing a key ends the connection and makes a new one, with a new
   endpoint. Disconnecting ends it. Either erases the stored key at once
   and keeps the signing secret, so that money on its way into a session
-  already open is still verified and recorded. county neither expires
-  those sessions nor removes the old endpoint.
+  already open is still verified and recorded. county does not remove
+  the old endpoint.
+- A session of an ended connection is still read by the checks, and
+  read or expired by Pay before another is made, with the current key
+  when the mode is the same: a regenerated key is the same account.
+  Only a session PayMongo then does not know, that of another account,
+  is given up unread.
+- Sending the same key again changes and registers nothing.
 - Only the owner connects, replaces, disconnects and reads the
   connection ([ADR 0022](0022-staff-accounts-and-roles.md)). It is the
   business's, not a branch's ([ADR 0024](0024-branches.md)). Each change
@@ -163,10 +176,14 @@ Alternatives considered:
   and the purpose are authenticated with each value, so one copied to
   another row does not open.
 - A deployment without that key starts and works; online payment is
-  then off for everyone, and says so to the owner. A malformed key stops
-  the start.
-- The key is changed by giving the new one and the old one together for
-  one release: at start every value is sealed again under the new one.
+  then off for everyone, and says so to the owner. A malformed key,
+  current or previous, stops the start; it is read at start even when
+  nothing is stored.
+- The key is changed by giving the new one and the old one together:
+  at start every value is sealed again under the new one. During a
+  rolling update the pod before can still seal under the old one, so
+  the old one is removed only after a further start that found nothing
+  left to seal again.
 - No secret is in an answer, an error, a log, an audit entry or a
   printed form of any object.
 - A backup holds sealed values only. Losing the deployment's key means
@@ -192,6 +209,9 @@ Alternatives considered:
   county ignores. A signed event for a session of county's that cannot
   be understood is answered 503 and leaves one line in the log without
   its content, so that it is sent again and somebody is told.
+- A signed event that names no type or no session is answered 2xx and
+  leaves one such line: which shape PayMongo sends is unproven, and a
+  third must not pass unseen.
 - A body above 256 KiB is refused before anything is computed. A flood
   is the edge's to limit, as everywhere.
 
@@ -199,11 +219,17 @@ Alternatives considered:
 
 - The host comes from configuration with a fixed default, never from a
   request, a row or an answer. No redirect is followed. Each call has a
-  time limit.
+  limit on the whole exchange, not only on its headers, and on the size
+  of the answer.
 - No lock and no transaction is held during a call.
 - The address a payer is sent to must be of PayMongo's checkout host.
 - When PayMongo does not answer, paying online says so and everything
-  else works.
+  else works; the order page waits 2 seconds for a check and is shown
+  without it.
+- A key PayMongo stops accepting, as one regenerated there, is learnt
+  only by a call. Paying online then says it is not available and a
+  member's check says the key must be replaced. No state is stored for
+  it, and the settings go on saying connected.
 - No egress policy is added: a network policy cannot name a host, and
   the API already reaches Google.
 
@@ -213,6 +239,11 @@ Alternatives considered:
   opens the order again and when a member of the business presses "Check
   now", at most once a minute for each session. What the read says is
   recorded as an event would be.
+- A member is told when PayMongo could not be read or refused the key.
+  A link's check says nothing.
+- An endpoint PayMongo switched off is switched on at PayMongo, and the
+  check then records what was missed. Connecting again does not mend
+  it.
 
 ### 10. Writing the payment
 
@@ -231,8 +262,12 @@ Alternatives considered:
   is PayMongo's id of the payment.
 - Its day is the day county recorded it.
 - The ledger's actor is the business's owner, on whose account the
-  money came. The screens say "Paid online" and name no recorder. The
-  column stays not null, so the release before reads the row.
+  money came. The screens say "Paid online" and name no recorder, by
+  the session the payment belongs to, whether or not PayMongo named a
+  channel. The column stays not null, so the release before reads the
+  row.
+- The reseller is found by the session, not by the link: money for a
+  reseller since blocked, or whose link was replaced, is recorded.
 - The owner can void it, as any payment. A void refunds nothing at
   PayMongo. A refund or a dispute made there is recorded by hand, as a
   void with its reason, until refunds exist (ADR 0026, Decision 6).
@@ -269,8 +304,9 @@ Alternatives considered:
   calls to a service of a tenant.
 - An old endpoint stays at PayMongo after a key is replaced, until the
   wholesaler removes it there.
-- A payer can pay into a session whose order no longer owes; it ends as
-  credit, which a person then uses or hands back.
+- Until a check has expired it, a payer can pay into a session whose
+  order no longer owes; it ends as credit, which a person then uses or
+  hands back.
 - Not decided here: refunds and disputes; other methods; a part
   payment online; the owner sending a payment link; a payer landing on
   their order again; an egress policy; what a lawyer says of PD3.
@@ -304,21 +340,22 @@ endpoint; county's calls to PayMongo; the deployment's key.
 | A secret in an answer, an error, a log, an audit entry or a printed form | It has no readable form and is in no view; sealed before it is stored |
 | A sealed value moved to another row, or altered | Authenticated with the business, the connection and the purpose |
 | A bad or rejected key | Refused on its field; nothing stored; nothing repeated |
-| No sealing key, or a malformed one | Off for everyone, and said so; no start |
+| No sealing key, or a malformed one | Off for everyone, and said so; no start, checked at start even with nothing stored |
 | county made to call another host, or sending a payer to one | A fixed host, no redirects, the checkout host checked |
-| PayMongo slow or down | Time limits; no lock or transaction during a call; only paying online is affected |
-| Pay or reload without end | One session for an order; an open one handed back without a call; one read a minute |
-| A lost answer, or Pay pressed twice | The same key again; one session |
+| PayMongo slow or down, or stalling after its headers | A limit on the whole exchange and on the answer's size; no lock or transaction during a call; only paying online is affected |
+| Pay or reload without end, also while PayMongo refuses | One session for an order; an open one handed back without a call; one read a minute; one attempt in 30 seconds and no new row |
+| A lost answer, or Pay pressed twice | The same key and amount again; one session; an answer is written only to a session still being made |
+| A key replaced or regenerated, or the endpoint off, with an event missed: the payer is sent to pay again | An old session of the same mode is read, or expired, with the current key before another is made |
 | Money for an order that no longer owes it | A line for what is owed, the rest credit; nothing refused, nothing lost |
 | A reseller reads a balance, a payment, a reference or a name | The link gains the amount to pay online and nothing else |
 | The payer's name, email or phone kept or logged | Only what Decision 11 names is read, and the body is dropped |
 | A test key writes money | A test payment writes no payment |
 | An owner signs events for their own orders | Accepted: an owner can record a payment anyway (ADR 0026, Decision 7) |
 | A flood on the endpoint | The edge; before a signature holds the API reads one row and computes one hash |
-| The endpoint is switched off after failures | 2xx for what is ignored; the check reads what no event told; the settings say how to mend it |
+| The endpoint is switched off after failures | 2xx for what is ignored; the check reads what no event told; the settings say to switch it on at PayMongo and then check |
 | A key that works after Disconnect | Erased in the transaction that ends the connection |
 | The link, a name or a mobile number reaches PayMongo | A session holds the order's number, the amount and a return address without a link |
-| Markup in what PayMongo names | Kept only in a fixed form; shown as text |
+| Markup in what PayMongo names | Kept only in a fixed form; shown as text; a payment is online by its session, not by what was kept |
 | A payment record passed off as a receipt | No such word; no receipt asked of PayMongo |
 | The release before on the new schema | The migrations only add; the ledger's rows are as before |
 
