@@ -100,8 +100,12 @@ Alternatives considered:
 ### Part B. By email
 
 6. **A member turns email on for themself, to the address of their own
-   Google account.** It is off for everyone at first. No address is typed,
-   so none has to be verified. **ADR 0022 is changed in one sentence:** the
+   Google account.** It is off for everyone at first. No address is typed:
+   it is the one Google gave at the last sign-in. county does not ask
+   whether Google calls it verified, which can matter only for an account
+   on another provider's address. This is accepted: such a mail says
+   nothing of the business but a number, a date and the dashboard's
+   address. **ADR 0022 is changed in one sentence:** the
    stored address, a description until now, is also where that member's
    own notifications go while they have it on. It is still never used to
    decide who someone is.
@@ -117,8 +121,13 @@ Alternatives considered:
 9. **SMTP is a setting of the deployment**
    ([ADR 0011](0011-secrets-created-outside-the-chart.md)), a fifth Secret,
    optional. Without it everything else works, the switch cannot be turned
-   on and says why. TLS is required. No provider is named in code.
-   `quarkus-mailer` is the one new runtime dependency.
+   on and says why. TLS is required, by STARTTLS, with a certificate of the
+   server's own name; without it the server is told neither the login nor
+   an address. No provider is named in code. `quarkus-mailer` is the one
+   new runtime dependency. county sends with the Vert.x mail client it
+   brings, which county configures itself, because Quarkus has no setting
+   for a deadline on the exchange: each email has a connection of its own,
+   closed when it was taken or after 10 seconds.
 10. **Who gets a message is decided when it is sent**, not when the event
     happened: a member now, with the switch on since they last joined. A
     removed staff member gets nothing more, and one who joins again has to
@@ -126,9 +135,17 @@ Alternatives considered:
 11. **The first 10 events of one reseller in a Manila day make email.**
     The rest are in the dashboard only. They are counted among the rows
     committed when the timer looks, so one more can go out.
-12. **An email may arrive twice and is never lost on purpose.** It is
-    tried again, further apart each time, for 24 hours; one whose sending
-    was begun and never recorded is begun again after 10 minutes.
+    All businesses share the 20 emails of a round, oldest first, so one
+    link's emails can go before a later one of another business: in a day
+    10 events times the members with email on, which is minutes.
+12. **An email may arrive twice and, for a day, is not lost on purpose.**
+    It is tried again, further apart each time, for 24 hours after its
+    event, and then it is dropped. One whose sending was begun and never
+    recorded is begun again after 10 minutes. An event older than 24 hours
+    makes no email, and without a mail server an event is closed unsent. A
+    try that was given up after 10 seconds is hung up on, so it goes to
+    nobody later, unless the server had all of it and only its answer was
+    late.
 
 ### Part C. By text (the ADR for SMS)
 
@@ -178,7 +195,8 @@ Alternatives considered:
 
 ### Part D. Sending
 
-22. **A timer in the API, every 30 seconds, and nothing on a request.**
+22. **A timer in the API, and nothing on a request.** A round starts 30
+    seconds after the one before ended.
     An event's transaction writes a row and is done; no provider can slow
     or fail an order. **ADR 0027, Decision 9, is changed this far:** "no
     scheduler" stands for payments; messages have one, of the JDK.
@@ -188,7 +206,7 @@ Alternatives considered:
 24. **A second class that logs.** **ADR 0027's rule "exactly one class
     may name a logger" becomes two**, under the same rule: numbers and a
     kind from a fixed list, never text or an exception. It writes how many
-    messages of a round were not sent.
+    messages of a round were not sent, and that a round broke off.
 25. **Schema and releases.** Six migrations that only add, each naming
     one busy table. Released in the order: this ADR, the dashboard's API,
     email, texts, the screens. Each is safe alone.
@@ -234,6 +252,7 @@ county's calls to SMTP and to Semaphore; the deployment's settings.
 | A reseller makes the wholesaler pay for texts | No act of a link makes a text; 6 a day for a reseller |
 | A typed name or note in a header, as markup, or as a link in a text | No typed text in an email; a text holds only the business's name, cut down, and is refused when it is shaped like an address |
 | A mobile number, an address of a member or a link in a log, an error or an answer | Rows hold ids; the two classes that log take numbers and kinds; no answer has the number of a text |
+| One link's events hold up the email of other businesses | A round sees to every waiting event, 1,000 at most; only the sending is bounded, at 20, and a link's share of a day is Decision 11's |
 | A removed staff member keeps getting mail | Who is a member is read when the message is sent |
 | Staff connect, read the key's state, turn texts on or read the list | Owner only, 403 before the body is read |
 | The Semaphore key is returned or logged | Sealed; in no view; failures carry a kind only; one call has it in its address and that address is in no failure |
