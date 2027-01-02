@@ -138,6 +138,10 @@ Alternatives considered:
     All businesses share the 20 emails of a round, oldest first, so one
     link's emails can go before a later one of another business: in a day
     10 events times the members with email on, which is minutes.
+    The 10 are for each reseller and not for each business, so a business
+    with many links is not bounded by them. A ceiling for each business is
+    to be built before email is set up on a deployment that is open to
+    sign-up.
 12. **An email may arrive twice and, for a day, is not lost on purpose.**
     It is tried again, further apart each time, for 24 hours after its
     event, and then it is dropped. One whose sending was begun and never
@@ -249,6 +253,8 @@ county's calls to SMTP and to Semaphore; the deployment's settings.
 |---|---|
 | Another tenant reads, marks or causes notifications, or reads texts | The tenant is the credential's and no operation takes one; a caller of no business gets 404; an id of another business in a mark or a cursor is only a number and shows or marks nothing of that business |
 | A reseller makes email without end by placing and cancelling | The first 10 events of a reseller in a day make email; the edge limits requests |
+| A business with many links uses up the mail provider's quota, or keeps other businesses' email waiting | Open: 10 events times its links times its members. A daily ceiling for each business comes before email is set up with open sign-up |
+| A server that is not the mail server is told the login or an address | STARTTLS and a certificate of the server's own name are required first |
 | A reseller makes the wholesaler pay for texts | No act of a link makes a text; 6 a day for a reseller |
 | A typed name or note in a header, as markup, or as a link in a text | No typed text in an email; a text holds only the business's name, cut down, and is refused when it is shaped like an address |
 | A mobile number, an address of a member or a link in a log, an error or an answer | Rows hold ids; the two classes that log take numbers and kinds; no answer has the number of a text |
