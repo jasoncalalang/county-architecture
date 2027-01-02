@@ -177,8 +177,8 @@ Alternatives considered:
     go out.
 17. **The words.** They begin with "Order", never with the business's name,
     so never with "TEST". The business's name is cut to the letters of the
-    GSM 7 alphabet, accented ones such as ñ included, digits, spaces and `&
-    ' -`, without "www", and to 30 characters: nothing in it can read as a
+    GSM 7 alphabet, accented ones such as ñ included, digits, spaces and
+    `& ' -`, without "www", and to 30 characters: nothing in it can read as a
     domain. A letter GSM 7 has not is left out. The amount is written
     "P1,200.00". No name or note of a reseller is in a text. A finished text
     that is not GSM 7, is above 160 characters or holds anything shaped like
