@@ -162,28 +162,35 @@ Alternatives considered:
     Semaphore is called, and nothing sends one so marked. A crash or an
     unclear answer leaves it "not known", which the owner sees; a text
     costs money, and one lost courtesy text costs less than two sent. Only
-    a 2xx with a message id and a status that is not failed counts as
-    sent.
+    a 2xx with a message id and the status queued, pending or sent counts
+    as sent, and only the status failed or refunded counts as failed.
+    Everything else, every answer that is not 2xx included, is not known.
 15. **A text due outside 07:00 to 21:00 Manila waits for 07:00.** One not
     sent within 18 hours of its event is dropped. So is one whose order is
     no longer in the state it tells of, whose reseller was switched off or
-    blocked since, or whose account was disconnected.
-16. **At most 6 texts for one reseller in a Manila day**: the first 6 by
-    the order of their events, counted among the rows committed when the
-    timer looks, so one more can go out.
-17. **The words.** They begin with "Order", never with the business's
-    name, so never with "TEST". The business's name is cut to letters,
-    digits, spaces and `& ' -`, and to 30 characters: nothing in it can
-    read as a domain. The amount is written "P1,200.00". No name or note
-    of a reseller is in a text. A finished text that is not GSM 7, is
-    above 160 characters or holds anything shaped like an address is not
-    sent. Every text is one credit.
-18. **Connecting.** The owner types the API key and may type a sender
-    name. county reads the account once with the key: a key that read
-    does not accept is not kept. It is sealed as ADR 0027, Decision 6,
-    says, under the same key of the deployment, and is the business's, not
-    a branch's. Disconnecting erases it at once. Only the owner connects,
-    disconnects and reads the connection.
+    blocked since, or whose account was disconnected or its key no longer
+    opens, and one that has no number or no words that may go.
+16. **At most 6 texts for one reseller in a Manila day**: the first 6 made
+    for the events of that day, whether they were then sent or not. Three
+    orders confirmed and cancelled in one night use them up. They are
+    counted among the rows committed when the timer looks, so one more can
+    go out.
+17. **The words.** They begin with "Order", never with the business's name,
+    so never with "TEST". The business's name is cut to the letters of the
+    GSM 7 alphabet, accented ones such as ñ included, digits, spaces and `&
+    ' -`, without "www", and to 30 characters: nothing in it can read as a
+    domain. A letter GSM 7 has not is left out. The amount is written
+    "P1,200.00". No name or note of a reseller is in a text. A finished text
+    that is not GSM 7, is above 160 characters or holds anything shaped like
+    an address is not sent. Every text is one credit.
+18. **Connecting.** The owner types the API key and may type a sender name.
+    county reads the account once with the key: a key that read does not
+    accept is not kept, and when Semaphore does not say, nothing changes and
+    the owner is told to try again. It is sealed as ADR 0027, Decision 6,
+    says, under the same key of the deployment, and is the business's, not a
+    branch's. Disconnecting erases it at once. A business whose stored key
+    no longer opens reads as not connected, and its owner connects again.
+    Only the owner connects, disconnects and reads the connection.
 19. **The switch of a reseller.** Off at first. Only the owner turns it
     on, because it spends the wholesaler's money; any member turns it off,
     because a reseller asks whoever they reach. Both are in the audit log:
@@ -191,7 +198,8 @@ Alternatives considered:
 20. **What the owner sees**: each text's order, reseller, kind, time and
     whether it is waiting, sent, failed, not known or not sent and why.
     Not the number and not the words. A wrong key or no credit shows as
-    texts that failed; county keeps no state for it and reads no balance.
+    texts that failed or are not known, because Semaphore does not document
+    what it then answers; county keeps no state for it and reads no balance.
 21. **The key in an address.** Only the read at connecting carries it.
     No failure of a call holds an address, a body or an exception, and
     Semaphore's answer is dropped once its id and status are read: it
@@ -203,7 +211,17 @@ Alternatives considered:
     seconds after the one before ended.
     An event's transaction writes a row and is done; no provider can slow
     or fail an order. **ADR 0027, Decision 9, is changed this far:** "no
-    scheduler" stands for payments; messages have one, of the JDK.
+    scheduler" stands for payments; messages have one, of the JDK. It has
+    two threads, one for email and one for texts, so neither waits for the
+    other. A stop of the API waits for a message that is being sent, as
+    long as its deadline.
+
+    A round of texts sends 20 at most, one of each business in turn: the
+    business whose last turn is longest ago is first, and before it one
+    that never had any. A text that is closed unsent is a turn and not one
+    of the 20; a round sees to 1,000 of both. The 20 are for each pod, and
+    Semaphore takes 120 calls a minute of one account, so a deployment
+    keeps to 3 pods or fewer while texts are on.
 23. **Two replicas.** A row is taken with `FOR UPDATE SKIP LOCKED` in a
     short transaction that marks it, the provider is called with no
     transaction and no lock, and the result is written in another.
@@ -259,6 +277,8 @@ county's calls to SMTP and to Semaphore; the deployment's settings.
 | A typed name or note in a header, as markup, or as a link in a text | No typed text in an email; a text holds only the business's name, cut down, and is refused when it is shaped like an address |
 | A mobile number, an address of a member or a link in a log, an error or an answer | Rows hold ids; the two classes that log take numbers and kinds; no answer has the number of a text |
 | One link's events hold up the email of other businesses | A round sees to every waiting event, 1,000 at most; only the sending is bounded, at 20, and a link's share of a day is Decision 11's |
+| One business's texts, or those of many, hold up the texts of others | The businesses take turns. What is left: new ones go first, once each, and all share 20 texts a round of each pod |
+| The sealing key is lost or changed in the day | Texts that fall due meanwhile are closed as not connected and are not sent later; the key is changed between 21:00 and 07:00, as county's deploy notes say |
 | A removed staff member keeps getting mail | Who is a member is read when the message is sent |
 | Staff connect, read the key's state, turn texts on or read the list | Owner only, 403 before the body is read |
 | The Semaphore key is returned or logged | Sealed; in no view; failures carry a kind only; one call has it in its address and that address is in no failure |
